@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Adez Payment</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+
+:root{
+--primary:#00d9ff;
+--secondary:#9d4dff;
+--bg:#050816;
+--glass:rgba(255,255,255,0.05);
+--border:rgba(255,255,255,0.08);
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Plus Jakarta Sans',sans-serif;
+}
+
+body{
+background:
+radial-gradient(circle at top left,#13203f 0%,transparent 40%),
+radial-gradient(circle at bottom right,#23073a 0%,transparent 40%),
+var(--bg);
+color:white;
+min-height:100vh;
+overflow-x:hidden;
+}
+
+/* LOADER */
+
+#loader{
+position:fixed;
+inset:0;
+background:#050816;
+display:flex;
+justify-content:center;
+align-items:center;
+z-index:99999;
+transition:0.5s;
+}
+
+.spin{
+width:60px;
+height:60px;
+border:4px solid rgba(255,255,255,0.08);
+border-top:4px solid var(--primary);
+border-radius:50%;
+animation:spin 1s linear infinite;
+box-shadow:0 0 20px var(--primary);
+}
+
+@keyframes spin{
+100%{
+transform:rotate(360deg);
+}
+}
+
+/* AUTH */
+
+.auth-page{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+.auth-box{
+width:100%;
+max-width:400px;
+padding:35px 28px;
+background:var(--glass);
+border:1px solid var(--border);
+border-radius:28px;
+backdrop-filter:blur(20px);
+animation:fadeUp 0.7s ease;
+}
+
+.logo{
+text-align:center;
+margin-bottom:30px;
+}
+
+.logo h1{
+font-size:2.2rem;
+font-family:'Space Grotesk',sans-serif;
+background:linear-gradient(to right,var(--primary),var(--secondary));
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.logo p{
+margin-top:8px;
+font-size:0.85rem;
+color:#888;
+}
+
+.input-group{
+position:relative;
+margin-bottom:18px;
+}
+
+.input-group i{
+position:absolute;
+left:15px;
+top:16px;
+color:#666;
+}
+
+.input-group input{
+width:100%;
+padding:15px 15px 15px 45px;
+background:rgba(0,0,0,0.2);
+border:1px solid var(--border);
+border-radius:16px;
+outline:none;
+color:white;
+transition:0.3s;
+}
+
+.input-group input:focus{
+border-color:var(--primary);
+box-shadow:0 0 15px rgba(0,217,255,0.2);
+}
+
+.btn-glow{
+width:100%;
+padding:15px;
+border:none;
+border-radius:16px;
+background:linear-gradient(45deg,var(--primary),var(--secondary));
+color:white;
+font-weight:700;
+cursor:pointer;
+transition:0.3s;
+}
+
+.btn-glow:hover{
+transform:translateY(-3px);
+box-shadow:0 10px 20px rgba(0,217,255,0.25);
+}
+
+.switch-auth{
+margin-top:18px;
+text-align:center;
+font-size:0.9rem;
+color:#999;
+}
+
+.switch-auth span{
+color:var(--primary);
+font-weight:700;
+cursor:pointer;
+}
+
+/* MAIN */
+
+.main{
+display:none;
+max-width:520px;
+margin:auto;
+padding:30px 20px 100px;
+}
+
+/* USER CARD */
+
+.user-card{
+background:var(--glass);
+border:1px solid var(--border);
+border-radius:25px;
+padding:20px;
+display:flex;
+align-items:center;
+gap:15px;
+margin-bottom:25px;
+backdrop-filter:blur(15px);
+}
+
+.user-img{
+width:65px;
+height:65px;
+border-radius:50%;
+border:2px solid var(--primary);
+padding:2px;
+}
+
+.user-info h3{
+font-size:1.1rem;
+}
+
+.user-info p{
+font-size:0.75rem;
+color:var(--primary);
+font-weight:bold;
+margin-top:4px;
+}
+
+.logout-btn{
+margin-left:auto;
+background:rgba(255,0,0,0.08);
+border:1px solid rgba(255,0,0,0.2);
+color:#ff5e5e;
+padding:12px 14px;
+border-radius:14px;
+cursor:pointer;
+}
+
+/* HEADER */
+
+.center-title{
+text-align:center;
+margin-bottom:30px;
+}
+
+.center-title h1{
+font-family:'Space Grotesk',sans-serif;
+font-size:2rem;
+}
+
+.center-title p{
+font-size:0.9rem;
+color:#777;
+margin-top:8px;
+}
+
+/* CARD */
+
+.payment-card{
+background:var(--glass);
+border:1px solid var(--border);
+border-radius:25px;
+padding:25px;
+margin-bottom:20px;
+backdrop-filter:blur(15px);
+transition:0.3s;
+}
+
+.payment-card:hover{
+border-color:var(--primary);
+transform:translateY(-3px);
+}
+
+.payment-card h2{
+font-size:1rem;
+color:var(--primary);
+margin-bottom:10px;
+}
+
+.val{
+font-size:1.5rem;
+font-weight:800;
+font-family:'Space Grotesk',sans-serif;
+margin-bottom:15px;
+}
+
+.copy-btn{
+width:100%;
+padding:13px;
+border:none;
+border-radius:14px;
+background:rgba(255,255,255,0.05);
+border:1px solid var(--border);
+color:white;
+font-weight:700;
+cursor:pointer;
+transition:0.3s;
+}
+
+.copy-btn:hover{
+background:var(--primary);
+color:black;
+}
+
+.qris-img{
+width:100%;
+border-radius:18px;
+border:1px solid var(--border);
+margin-bottom:15px;
+}
+
+/* TESTI */
+
+.testi-box{
+background:var(--glass);
+border:1px solid var(--border);
+border-radius:25px;
+padding:25px;
+backdrop-filter:blur(15px);
+}
+
+.testi-box textarea{
+width:100%;
+background:rgba(0,0,0,0.25);
+border:1px solid var(--border);
+border-radius:16px;
+padding:15px;
+color:white;
+outline:none;
+margin-bottom:15px;
+resize:none;
+}
+
+.rating-box{
+display:flex;
+flex-direction:column;
+gap:10px;
+margin-bottom:18px;
+}
+
+.rate-item{
+background:rgba(255,255,255,0.04);
+border:1px solid rgba(255,255,255,0.08);
+padding:14px;
+border-radius:14px;
+cursor:pointer;
+transition:0.3s;
+font-size:0.9rem;
+}
+
+.rate-item:hover{
+border-color:var(--primary);
+background:rgba(0,217,255,0.08);
+}
+
+.rate-item input{
+margin-right:10px;
+accent-color:#00d9ff;
+}
+
+.item-testi{
+background:rgba(255,255,255,0.03);
+border-left:3px solid var(--primary);
+padding:15px;
+border-radius:15px;
+margin-top:15px;
+}
+
+.footer{
+text-align:center;
+margin-top:40px;
+font-size:0.8rem;
+color:#555;
+}
+
+/* ANIMATION */
+
+@keyframes fadeUp{
+
+from{
+opacity:0;
+transform:translateY(20px);
+}
+
+to{
+opacity:1;
+transform:translateY(0);
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOADER -->
+
+<div id="loader">
+<div class="spin"></div>
+</div>
+
+<!-- AUTH -->
+
+<div class="auth-page" id="authPage">
+
+<div class="auth-box" id="loginBox">
+
+<div class="logo">
+
+<h1>ADEZ STORE</h1>
+
+<p>Welcome Back, Captain!</p>
+
+</div>
+
+<div class="input-group">
+
+<i class="fas fa-user"></i>
+
+<input type="text"
+id="userLogin"
+placeholder="Username">
+
+</div>
+
+<div class="input-group">
+
+<i class="fas fa-lock"></i>
+
+<input type="password"
+id="passLogin"
+placeholder="Password">
+
+</div>
+
+<button class="btn-glow"
+onclick="handleLogin()">
+LOGIN SYSTEM
+</button>
+
+<div class="switch-auth">
+
+Belum punya akun?
+<span onclick="toggleAuth()">
+Daftar
+</span>
+
+</div>
+
+</div>
+
+<!-- REGISTER -->
+
+<div class="auth-box"
+id="registerBox"
+style="display:none;">
+
+<div class="logo">
+
+<h1>REGISTER</h1>
+
+<p>Create your cyber identity</p>
+
+</div>
+
+<div class="input-group">
+
+<i class="fas fa-user-plus"></i>
+
+<input type="text"
+id="userReg"
+placeholder="Username Baru">
+
+</div>
+
+<div class="input-group">
+
+<i class="fas fa-key"></i>
+
+<input type="password"
+id="passReg"
+placeholder="Password Baru">
+
+</div>
+
+<button class="btn-glow"
+onclick="handleRegister()">
+DAFTAR SEKARANG
+</button>
+
+<div class="switch-auth">
+
+Sudah punya akun?
+<span onclick="toggleAuth()">
+Login
+</span>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main" id="mainPage">
+
+<!-- USER -->
+
+<div class="user-card">
+
+<img
+src="https://api.dicebear.com/6.x/avataaars/svg?seed=Adez"
+class="user-img">
+
+<div class="user-info">
+
+<h3 id="displayUser">
+User
+</h3>
+
+<p>
+<i class="fas fa-crown"></i>
+PREMIUM MEMBER
+</p>
+
+</div>
+
+<button class="logout-btn"
+onclick="handleLogout()">
+
+<i class="fas fa-sign-out-alt"></i>
+
+</button>
+
+</div>
+
+<!-- HEADER -->
+
+<div class="center-title">
+
+<h1>PAYMENT CENTER</h1>
+
+<p>
+Silakan selesaikan pembayaran Anda
+</p>
+
+</div>
+
+<!-- DANA -->
+
+<div class="payment-card">
+
+<h2>DANA</h2>
+
+<div class="val">
+082129551176
+</div>
+
+<button class="copy-btn"
+onclick="copyText('082129551176')">
+
+<i class="fas fa-copy"></i>
+SALIN NOMOR
+
+</button>
+
+</div>
+
+<!-- OVO -->
+
+<div class="payment-card">
+
+<h2>OVO / GOPAY</h2>
+
+<div class="val">
+082129551176
+</div>
+
+<button class="copy-btn"
+onclick="copyText('082129551176')">
+
+<i class="fas fa-copy"></i>
+SALIN NOMOR
+
+</button>
+
+</div>
+
+<!-- QRIS -->
+
+<div class="payment-card">
+
+<h2>QRIS SCAN</h2>
+
+<img
+src="https://files.catbox.moe/uzyy2g.jpeg"
+class="qris-img">
+
+<p style="
+text-align:center;
+font-size:0.75rem;
+color:#777;
+">
+
+Scan QR di atas untuk semua E-Wallet
+
+</p>
+
+</div>
+
+<!-- TESTI -->
+
+<div class="testi-box">
+
+<h2 style="
+font-size:1.1rem;
+margin-bottom:15px;
+">
+
+<i class="fas fa-comment-dots"></i>
+TESTIMONI
+
+</h2>
+
+<textarea
+id="msgTesti"
+rows="4"
+placeholder="Tulis pengalaman belanjamu...">
+</textarea>
+
+<!-- RATING -->
+
+<div class="rating-box">
+
+<label class="rate-item">
+
+<input type="radio"
+name="rating"
+value="⭐ 5/5 - Sangat Puas"
+checked>
+
+⭐ 5/5 - Sangat Puas
+
+</label>
+
+<label class="rate-item">
+
+<input type="radio"
+name="rating"
+value="⭐ 4/5 - Puas">
+
+⭐ 4/5 - Puas
+
+</label>
+
+<label class="rate-item">
+
+<input type="radio"
+name="rating"
+value="⭐ 3/5 - Lumayan">
+
+⭐ 3/5 - Lumayan
+
+</label>
+
+<label class="rate-item">
+
+<input type="radio"
+name="rating"
+value="⭐ 2/5 - Kurang">
+
+⭐ 2/5 - Kurang
+
+</label>
+
+<label class="rate-item">
+
+<input type="radio"
+name="rating"
+value="⭐ 1/5 - Buruk">
+
+⭐ 1/5 - Buruk
+
+</label>
+
+</div>
+
+<button class="btn-glow"
+onclick="addTesti()">
+KIRIM TESTIMONI
+</button>
+
+<div id="listTesti"></div>
+
+</div>
+
+<div class="footer">
+© 2026 ADEZ STORE | DIGITAL PAYMENT SYSTEM
+</div>
+
+</div>
+
+<script>
+
+/* TOGGLE AUTH */
+
+function toggleAuth(){
+
+const login =
+document.getElementById('loginBox');
+
+const reg =
+document.getElementById('registerBox');
+
+login.style.display =
+login.style.display === 'none'
+? 'block'
+: 'none';
+
+reg.style.display =
+reg.style.display === 'none'
+? 'block'
+: 'none';
+
+}
+
+/* REGISTER */
+
+function handleRegister(){
+
+const u =
+document.getElementById('userReg').value;
+
+const p =
+document.getElementById('passReg').value;
+
+if(!u || !p)
+return alert("Isi semua data!");
+
+let users =
+JSON.parse(
+localStorage.getItem('users')
+) || [];
+
+if(users.find(x => x.u === u))
+return alert("Username sudah ada!");
+
+users.push({u,p});
+
+localStorage.setItem(
+'users',
+JSON.stringify(users)
+);
+
+alert("Pendaftaran berhasil!");
+
+toggleAuth();
+
+}
+
+/* LOGIN */
+
+function handleLogin(){
+
+const u =
+document.getElementById('userLogin').value;
+
+const p =
+document.getElementById('passLogin').value;
+
+let users =
+JSON.parse(
+localStorage.getItem('users')
+) || [];
+
+/* ADMIN */
+
+if(u === "adez" && p === "12345"){
+
+loginSuccess(u);
+
+return;
+
+}
+
+const valid =
+users.find(x => x.u === u && x.p === p);
+
+if(valid){
+
+loginSuccess(u);
+
+}else{
+
+alert("Username atau password salah!");
+
+}
+
+}
+
+/* SUCCESS */
+
+function loginSuccess(user){
+
+localStorage.setItem(
+'session',
+user
+);
+
+location.reload();
+
+}
+
+/* LOGOUT */
+
+function handleLogout(){
+
+localStorage.removeItem(
+'session'
+);
+
+location.reload();
+
+}
+
+/* LOAD */
+
+window.onload = () => {
+
+setTimeout(() => {
+
+document.getElementById('loader')
+.style.opacity = '0';
+
+},800);
+
+setTimeout(() => {
+
+document.getElementById('loader')
+.style.display = 'none';
+
+},1300);
+
+const session =
+localStorage.getItem('session');
+
+if(session){
+
+document.getElementById('authPage')
+.style.display = 'none';
+
+document.getElementById('mainPage')
+.style.display = 'block';
+
+document.getElementById('displayUser')
+.innerText = session;
+
+}
+
+showTesti();
+
+};
+
+/* COPY */
+
+function copyText(txt){
+
+navigator.clipboard.writeText(txt);
+
+alert("Nomor disalin : " + txt);
+
+}
+
+/* ADD TESTI */
+
+function addTesti(){
+
+const user =
+localStorage.getItem('session');
+
+const msg =
+document.getElementById('msgTesti').value;
+
+const rating =
+document.querySelector(
+'input[name="rating"]:checked'
+).value;
+
+if(!msg)
+return alert("Isi pesan!");
+
+let testies =
+JSON.parse(
+localStorage.getItem('adez_testi')
+) || [];
+
+testies.unshift({
+
+u:user,
+
+m:msg,
+
+r:rating,
+
+t:new Date().toLocaleDateString()
+
+});
+
+localStorage.setItem(
+'adez_testi',
+JSON.stringify(testies)
+);
+
+document.getElementById('msgTesti').value = "";
+
+showTesti();
+
+}
+
+/* SHOW TESTI */
+
+function showTesti(){
+
+const list =
+document.getElementById('listTesti');
+
+let data =
+JSON.parse(
+localStorage.getItem('adez_testi')
+) || [];
+
+list.innerHTML = data.map(i => `
+
+<div class="item-testi">
+
+<div style="
+display:flex;
+justify-content:space-between;
+align-items:center;
+">
+
+<strong style="color:var(--primary)">
+@${i.u}
+</strong>
+
+<small style="color:#666">
+${i.t}
+</small>
+
+</div>
+
+<div style="
+margin-top:6px;
+color:#ffd700;
+font-size:0.85rem;
+">
+${i.r}
+</div>
+
+<p style="
+font-size:0.88rem;
+margin-top:8px;
+color:#ccc;
+">
+${i.m}
+</p>
+
+</div>
+
+`).join('');
+
+}
+
+</script>
+
+</body>
+</html>
